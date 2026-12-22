@@ -77,6 +77,13 @@ function txt(s,x,y,size,col,align,weight){ctx.fillStyle=col||'#e8dcc0';
   ctx.textAlign=align||'left';ctx.textBaseline='middle';ctx.fillText(s,x,y);}
 function shadow(x,y,w,h,a){ctx.fillStyle='rgba(0,0,0,'+(a||.35)+')';
   ctx.beginPath();ctx.ellipse(x,y,w,h,0,0,7);ctx.fill();}
+function plaque(x,y,s){
+  ctx.font='bold 11px Georgia,serif';
+  const w=ctx.measureText(s).width+18;
+  ctx.fillStyle='rgba(16,12,6,.82)';rr(x-w/2,y-11,w,22,6);ctx.fill();
+  ctx.strokeStyle='rgba(201,162,77,.75)';ctx.lineWidth=1.2;rr(x-w/2,y-11,w,22,6);ctx.stroke();
+  txt(s,x,y,11,'#f2d894','center','bold');
+}
 
 /* dust motes drifting in the moonlight */
 const dust=Array.from({length:70},(_,i)=>({x:(i*173)%W,y:(i*97)%560,
@@ -119,6 +126,30 @@ function room(t){
     y=d.y+Math.cos(t*0.0003+d.p)*10;
     ctx.fillStyle='rgba(230,220,190,.35)';
     ctx.beginPath();ctx.arc(x,y,d.r,0,7);ctx.fill();});
+  // hanging brass lamp: chain, shade, warm cone over the rug
+  ctx.strokeStyle='#8a6a2e';ctx.lineWidth=3;
+  ctx.beginPath();ctx.moveTo(640,0);ctx.lineTo(640,64);ctx.stroke();
+  for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(640,10+i*13,4,0,7);ctx.stroke();}
+  const cone=ctx.createLinearGradient(640,96,640,600);
+  cone.addColorStop(0,'rgba(255,205,120,.20)');cone.addColorStop(1,'rgba(255,205,120,0)');
+  ctx.fillStyle=cone;ctx.beginPath();ctx.moveTo(606,96);ctx.lineTo(674,96);
+  ctx.lineTo(880,600);ctx.lineTo(400,600);ctx.closePath();ctx.fill();
+  ctx.fillStyle=grad(0,60,0,44,[[0,'#8a6a2e'],[1,'#c9a24d']]);
+  ctx.beginPath();ctx.moveTo(598,104);ctx.lineTo(682,104);ctx.lineTo(656,62);
+  ctx.lineTo(624,62);ctx.closePath();ctx.fill();
+  const bulb=ctx.createRadialGradient(640,108,2,640,108,44);
+  bulb.addColorStop(0,'rgba(255,238,190,.98)');bulb.addColorStop(1,'rgba(255,190,90,0)');
+  ctx.fillStyle=bulb;ctx.beginPath();ctx.arc(640,108,44,0,7);ctx.fill();
+  ctx.fillStyle='#fff3d0';ctx.beginPath();ctx.arc(640,106,9,0,7);ctx.fill();
+}
+/* pulsing ring + sparkle marking things worth clicking */
+function sparkle(x,y,phase){
+  const t=Date.now()*0.003+phase, r=13+Math.sin(t)*3;
+  ctx.strokeStyle='rgba(255,217,138,'+(0.55+0.35*Math.sin(t))+')';
+  ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(x,y,r,0,7);ctx.stroke();
+  ctx.fillStyle='#ffd98a';
+  [[0,-1],[1,0],[0,1],[-1,0]].forEach(d=>{
+    ctx.beginPath();ctx.arc(x+d[0]*(r+7),y+d[1]*(r+7),2.4,0,7);ctx.fill();});
 }
 function windowMoon(){
   shadow(198,486,120,12,.4);
@@ -222,10 +253,18 @@ function grandfatherClock(t){
   [-34,34].forEach(dx=>{ctx.strokeStyle='rgba(201,162,77,.6)';ctx.lineWidth=2;
     ctx.beginPath();ctx.moveTo(x+w/2+dx,y+206);ctx.lineTo(x+w/2+dx,y+320);ctx.stroke();
     ctx.fillStyle='#8a6a2e';rr(x+w/2+dx-8,y+320,16,44,7);ctx.fill();});
-  if(S.gear){ // cuckoo door ajar, gold key delivered
-    ctx.fillStyle='#1c1108';rr(x+w/2-26,y+176,52,34,14);ctx.fill();
-    txt('♪',x+w/2,y+193,20,'#f2c14e','center');
-  }
+  if(S.gear){ // cuckoo out, gold key delivered, notes in the air
+    ctx.fillStyle='#1c1108';rr(x+w/2-28,y+172,56,40,16);ctx.fill();
+    ctx.strokeStyle='#c9a24d';ctx.lineWidth=2;rr(x+w/2-28,y+172,56,40,16);ctx.stroke();
+    ctx.fillStyle='#3d7a8a';ctx.beginPath();ctx.ellipse(x+w/2,y+196,13,10,0,0,7);ctx.fill();
+    ctx.fillStyle='#5aa2b4';ctx.beginPath();ctx.arc(x+w/2+11,y+186,8,0,7);ctx.fill();
+    ctx.fillStyle='#f2c14e';ctx.beginPath();
+    ctx.moveTo(x+w/2+18,y+186);ctx.lineTo(x+w/2+27,y+189);ctx.lineTo(x+w/2+18,y+192);
+    ctx.closePath();ctx.fill();
+    ctx.fillStyle='#141021';ctx.beginPath();ctx.arc(x+w/2+13,y+184,2,0,7);ctx.fill();
+    txt('♪',x+w/2-34,y+180,20,'#f2c14e','center');
+    txt('♫',x+w/2+38,y+166,17,'#ffd98a','center');
+  }else sparkle(x+w/2,y+92,3.1);
   ctx.fillStyle='#241708';rr(x+12,y+h-58,w-24,44,6);ctx.fill();
   txt(S.gear?'tick · tock':'stopped',x+w/2,y+h-36,13,'#c9b98a','center','italic');
 }
@@ -287,15 +326,16 @@ function safe(){
     for(let r=0;r<4;r++)for(let c=0;c<3;c++){
       ctx.fillStyle='#2e3850';rr(x+24+c*19,y+22+r*21,15,16,3);ctx.fill();
       txt(padKeys[r*3+c],x+31+c*19,y+30+r*21,10,'#cfd6e4','center');}
-    ctx.fillStyle='#0d2b1e';rr(x+18,y+114,64,16,3);ctx.fill();
-    txt(S.code?S.code.split('').join(' '):'· · · ·',x+50,y+122,12,'#7dffb0','center','bold');
+    ctx.fillStyle='#0d2b1e';rr(x+18,y+108,64,16,3);ctx.fill();
+    txt(S.code?S.code.split('').join(' '):'· · · ·',x+50,y+116,12,'#7dffb0','center','bold');
     ctx.strokeStyle='#c9a24d';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(x+108,y+62,24,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(x+108,y+56,24,0,7);ctx.stroke();
     for(let i=0;i<6;i++){const a=i*Math.PI/3;
-      ctx.beginPath();ctx.moveTo(x+108,y+62);
-      ctx.lineTo(x+108+Math.cos(a)*24,y+62+Math.sin(a)*24);ctx.stroke();}
-    ctx.fillStyle='#c9a24d';ctx.beginPath();ctx.arc(x+108,y+62,7,0,7);ctx.fill();
-    txt('KEYPAD SAFE',x+w/2,y+h-12,11,'#aeb8cc','center');
+      ctx.beginPath();ctx.moveTo(x+108,y+56);
+      ctx.lineTo(x+108+Math.cos(a)*24,y+56+Math.sin(a)*24);ctx.stroke();}
+    ctx.fillStyle='#c9a24d';ctx.beginPath();ctx.arc(x+108,y+56,7,0,7);ctx.fill();
+    plaque(x+w/2,y+h-13,'KEYPAD SAFE · 4 DIGITS');
+    sparkle(x+w-14,y+14,1.2);
   }
 }
 function door(){
@@ -319,25 +359,44 @@ function door(){
   for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(x+dw*i/5,y+8);
     ctx.lineTo(x+dw*i/5,y+h-8);ctx.stroke();}
   if(S.doorA<0.6){
-    // three locks, top to bottom: chain+padlock, deadbolt, main lock
-    const lx=x+dw-34;
-    ctx.strokeStyle=S.locks.pad?'rgba(160,160,170,.35)':'#9aa2b2';ctx.lineWidth=6;
-    ctx.beginPath();ctx.moveTo(x+6,y+120);ctx.quadraticCurveTo(x+dw/2,y+158,lx,y+128);ctx.stroke();
-    ctx.fillStyle=S.locks.pad?'#5a6272':'#c9a24d';rr(lx-17,y+128,34,40,6);ctx.fill();
-    ctx.strokeStyle='#8a94a8';ctx.lineWidth=5;
-    ctx.beginPath();ctx.arc(lx,y+128,13,Math.PI,0);ctx.stroke();
-    txt(S.locks.pad?'✓':'1',lx,y+148,16,'#241708','center','bold');
-    ctx.fillStyle=S.locks.bolt?'#5a6272':'#aeb8cc';rr(lx-26,y+238,52,26,5);ctx.fill();
-    txt(S.locks.bolt?'✓ OPEN':'2 · BOLT',lx,y+251,12,'#1c2438','center','bold');
-    ctx.fillStyle=S.locks.main?'#5a6272':'#f2c14e';
-    ctx.beginPath();ctx.arc(lx,y+372,24,0,7);ctx.fill();
-    ctx.strokeStyle='#8a6a2e';ctx.lineWidth=3;ctx.stroke();
-    ctx.fillStyle='#241708';ctx.beginPath();ctx.arc(lx,y+366,6,0,7);ctx.fill();
-    ctx.fillRect(lx-3,y+366,6,14);
-    txt(S.locks.main?'✓':'3',lx,y+404,14,'#f2c14e','center','bold');
+    // three locks, top to bottom: chain+padlock, deadbolt, main lock,
+    // each big, labelled, and ringed until it opens
+    const lx=x+dw-42;
+    // the chain: real links sagging across the door, not a line
+    ctx.strokeStyle=S.locks.pad?'rgba(160,160,170,.4)':'#c3cad8';ctx.lineWidth=3.5;
+    for(let i=0;i<=14;i++){const f=i/14,
+      cx2=x+8+(lx-x-8)*f, cy2=y+118+Math.sin(f*Math.PI)*34;
+      ctx.save();ctx.translate(cx2,cy2);ctx.rotate((i%2?1:-1)*0.7);
+      ctx.beginPath();ctx.ellipse(0,0,9,5.5,0,0,7);ctx.stroke();ctx.restore();}
+    ctx.fillStyle=S.locks.pad?'#5a6272':'#e0aa3e';rr(lx-23,y+126,46,54,8);ctx.fill();
+    ctx.strokeStyle='#7a5a1e';ctx.lineWidth=2;rr(lx-23,y+126,46,54,8);ctx.stroke();
+    ctx.strokeStyle='#d6dce8';ctx.lineWidth=7;
+    ctx.beginPath();ctx.arc(lx,y+126,16,Math.PI,S.locks.pad?Math.PI*1.7:0);ctx.stroke();
+    txt(S.locks.pad?'✓':'1',lx,y+154,22,'#241708','center','bold');
+    plaque(lx,y+192,S.locks.pad?'✓ PADLOCK OPEN':'1 · PADLOCK');
+    // deadbolt: plate, sliding bar, thumb turn
+    ctx.fillStyle=S.locks.bolt?'#5a6272':'#aeb8cc';rr(lx-34,y+232,68,38,6);ctx.fill();
+    ctx.strokeStyle='#5a6272';ctx.lineWidth=2;rr(lx-34,y+232,68,38,6);ctx.stroke();
+    ctx.fillStyle='#39435a';rr(lx-28+(S.locks.bolt?-14:14),y+242,30,18,4);ctx.fill();
+    ctx.fillStyle='#f2c14e';ctx.beginPath();ctx.arc(lx,y+251,9,0,7);ctx.fill();
+    txt('2',lx,y+251,12,'#241708','center','bold');
+    plaque(lx,y+286,S.locks.bolt?'✓ DEADBOLT OPEN':'2 · DEADBOLT');
     // handle
     ctx.strokeStyle='#c9a24d';ctx.lineWidth=6;
-    ctx.beginPath();ctx.arc(lx-2,y+316,13,0,7);ctx.stroke();
+    ctx.beginPath();ctx.arc(lx-2,y+330,14,0,7);ctx.stroke();
+    // main lock: big gold escutcheon
+    const mg2=ctx.createRadialGradient(lx-8,y+364,4,lx,y+372,32);
+    mg2.addColorStop(0,S.locks.main?'#8a94a8':'#ffe9a8');
+    mg2.addColorStop(1,S.locks.main?'#4a5262':'#b8862e');
+    ctx.fillStyle=mg2;ctx.beginPath();ctx.arc(lx,y+372,31,0,7);ctx.fill();
+    ctx.strokeStyle='#7a5a1e';ctx.lineWidth=3;ctx.stroke();
+    ctx.fillStyle='#241708';ctx.beginPath();ctx.arc(lx,y+364,8,0,7);ctx.fill();
+    ctx.fillRect(lx-4,y+364,8,18);
+    txt(S.locks.main?'✓':'3',lx+24,y+348,17,'#f2c14e','center','bold');
+    plaque(lx,y+420,S.locks.main?'✓ MAIN LOCK OPEN':'3 · MAIN LOCK');
+    if(!S.locks.pad)sparkle(lx,y+153,0);
+    if(!S.locks.bolt)sparkle(lx,y+251,2.1);
+    if(!S.locks.main)sparkle(lx,y+372,4.2);
   }
   txt('THE WAY OUT',x+w/2,y-30,15,'#c9b98a','center','bold');
 }
@@ -362,6 +421,19 @@ function rugAndPlant(){
     ctx.moveTo(232,-32);ctx.lineTo(262,-32);ctx.lineTo(300,44);ctx.lineTo(262,44);
     ctx.closePath();ctx.fill();}
   ctx.restore();
+  if(!S.rug)sparkle(726,578,5.3);
+  // the clockmaker's cat, asleep on the rug through all of it
+  shadow(352,614,62,10,.35);
+  ctx.fillStyle='#2a2e3c';ctx.beginPath();ctx.ellipse(352,600,54,20,0,0,7);ctx.fill();
+  ctx.beginPath();ctx.arc(308,592,19,0,7);ctx.fill();
+  ctx.beginPath();ctx.moveTo(296,580);ctx.lineTo(300,564);ctx.lineTo(310,577);
+  ctx.moveTo(312,576);ctx.lineTo(322,562);ctx.lineTo(326,578);ctx.closePath();ctx.fill();
+  ctx.strokeStyle='#2a2e3c';ctx.lineWidth=9;ctx.lineCap='round';
+  ctx.beginPath();ctx.moveTo(400,604);ctx.quadraticCurveTo(438,596,430,572);ctx.stroke();
+  ctx.strokeStyle='rgba(220,225,240,.5)';ctx.lineWidth=2;
+  ctx.beginPath();ctx.moveTo(298,594);ctx.quadraticCurveTo(304,597,310,594);ctx.stroke();
+  txt('z',288,566,15,'rgba(200,210,235,.8)','center','italic');
+  txt('z',276,548,20,'rgba(200,210,235,.6)','center','italic');
   // plant by the window
   shadow(150,592,52,10,.4);
   ctx.fillStyle='#7a3a26';ctx.beginPath();
@@ -568,6 +640,8 @@ addEventListener('keydown',e=>{
 /* screenshot presets: #shot1..#shot4 stage real game states */
 (function preset(){
   const h=location.hash;
+  S.t0=Date.now()-83000; // screenshots show a game already under way
+  if(h==='#shot1'||h==='')S.hover='grandfather clock — stopped at 7:42';
   if(h==='#shot2'){S.rug=true;S.drawer=true;give('brass');give('note');
     S.keypad=true;S.code='074';
     say('A four-digit keypad. When did time stop? The clock says 7:42.');}
