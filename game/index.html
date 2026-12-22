@@ -96,6 +96,19 @@ function room(t){
   ctx.fillRect(0,0,W,560);
   ctx.strokeStyle='rgba(255,235,190,.05)';ctx.lineWidth=1;
   for(let x=40;x<W;x+=64){ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,470);ctx.stroke();}
+  // damask wallpaper: faint gold diamonds + dots, richer than flat paint
+  for(let ry=26;ry<462;ry+=52)for(let rx=26+((ry/52)%2)*26;rx<W;rx+=52){
+    ctx.strokeStyle='rgba(216,178,106,.10)';ctx.lineWidth=1.4;
+    ctx.beginPath();ctx.moveTo(rx,ry-15);ctx.lineTo(rx+11,ry);
+    ctx.lineTo(rx,ry+15);ctx.lineTo(rx-11,ry);ctx.closePath();ctx.stroke();
+    ctx.fillStyle='rgba(216,178,106,.13)';
+    ctx.beginPath();ctx.arc(rx,ry,2.2,0,7);ctx.fill();
+    ctx.beginPath();ctx.arc(rx,ry-15,1.4,0,7);ctx.arc(rx,ry+15,1.4,0,7);ctx.fill();}
+  // crown molding with a gold bead line
+  ctx.fillStyle='#2c1e12';ctx.fillRect(0,0,W,16);
+  ctx.fillStyle='rgba(201,162,77,.55)';ctx.fillRect(0,16,W,3);
+  for(let x=10;x<W;x+=28){ctx.fillStyle='rgba(201,162,77,.35)';
+    ctx.beginPath();ctx.arc(x,8,3,0,7);ctx.fill();}
   ctx.fillStyle='#2c1e12';ctx.fillRect(0,470,W,10);
   ctx.fillStyle=grad(0,480,0,80,[[0,'#3a2817'],[1,'#241708']]);
   ctx.fillRect(0,480,W,80);
@@ -141,6 +154,25 @@ function room(t){
   bulb.addColorStop(0,'rgba(255,238,190,.98)');bulb.addColorStop(1,'rgba(255,190,90,0)');
   ctx.fillStyle=bulb;ctx.beginPath();ctx.arc(640,108,44,0,7);ctx.fill();
   ctx.fillStyle='#fff3d0';ctx.beginPath();ctx.arc(640,106,9,0,7);ctx.fill();
+  // polished-floor sheen: lamp and moon reflections smeared on boards
+  const sheen=ctx.createRadialGradient(640,640,10,640,640,330);
+  sheen.addColorStop(0,'rgba(255,205,120,.16)');sheen.addColorStop(1,'rgba(255,205,120,0)');
+  ctx.fillStyle=sheen;ctx.save();ctx.translate(640,640);ctx.scale(1,.34);
+  ctx.beginPath();ctx.arc(0,0,330,0,7);ctx.fill();ctx.restore();
+  const msheen=ctx.createRadialGradient(300,626,8,300,626,210);
+  msheen.addColorStop(0,'rgba(170,200,255,.13)');msheen.addColorStop(1,'rgba(170,200,255,0)');
+  ctx.fillStyle=msheen;ctx.save();ctx.translate(300,626);ctx.scale(1,.3);
+  ctx.beginPath();ctx.arc(0,0,210,0,7);ctx.fill();ctx.restore();
+  // cobweb in the top-left corner, catching the moonlight
+  ctx.strokeStyle='rgba(220,228,245,.28)';ctx.lineWidth=1;
+  for(let i=0;i<=4;i++){const a=i*Math.PI/8;
+    ctx.beginPath();ctx.moveTo(0,0);
+    ctx.lineTo(Math.cos(a)*118,Math.sin(a)*118);ctx.stroke();}
+  [34,62,92].forEach(r=>{ctx.beginPath();
+    for(let i=0;i<=4;i++){const a=i*Math.PI/8,
+      sag=r-7*Math.sin(i*Math.PI/4);
+      const px=Math.cos(a)*sag,py=Math.sin(a)*sag;
+      i?ctx.lineTo(px,py):ctx.moveTo(px,py);}ctx.stroke();});
 }
 /* pulsing ring + sparkle marking things worth clicking */
 function sparkle(x,y,phase){
@@ -211,7 +243,12 @@ function bookshelf(){
     let x=540;let i=s*7;
     while(x<672){const w=10+((i*13)%12),h=52+((i*29)%22);
       ctx.fillStyle=cols[i%cols.length];ctx.fillRect(x,y+80-h,w,h);
-      ctx.fillStyle='rgba(255,225,160,.55)';ctx.fillRect(x+2,y+80-h+6,w-4,3);
+      ctx.fillStyle='rgba(0,0,0,.28)';ctx.fillRect(x+w-3,y+80-h,3,h);
+      ctx.fillStyle='rgba(255,225,160,.65)';
+      ctx.fillRect(x+2,y+80-h+6,w-5,3);ctx.fillRect(x+2,y+80-h+13,w-5,2);
+      ctx.fillRect(x+2,y+68,w-5,2);
+      if(i%5===0){ctx.save();ctx.translate(x+w/2,y+80-h/2);ctx.rotate(-Math.PI/2);
+        txt('HOROLOGY',0,0,7,'rgba(255,238,200,.8)','center','bold');ctx.restore();}
       x+=w+3;i++;}
     ctx.fillStyle='#54371c';ctx.fillRect(530,y+80,160,8);}
   // a brass telescope on top shelf edge
@@ -232,6 +269,15 @@ function grandfatherClock(t){
     ctx.beginPath();ctx.arc(x+w/2+Math.sin(a)*43,y+92-Math.cos(a)*43,i%3?2:3.4,0,7);ctx.fill();}
   txt('XII',x+w/2,y+58,13,'#33200e','center','bold');
   txt('VI',x+w/2,y+128,13,'#33200e','center','bold');
+  txt('III',x+w/2+36,y+92,12,'#33200e','center','bold');
+  txt('IX',x+w/2-36,y+92,12,'#33200e','center','bold');
+  // brass finials crowning the hood
+  [-44,0,44].forEach(dx=>{const fg2=ctx.createRadialGradient(
+      x+w/2+dx-3,y-8,2,x+w/2+dx,y-4,12);
+    fg2.addColorStop(0,'#ffe9a8');fg2.addColorStop(1,'#a87c2e');
+    ctx.fillStyle=fg2;ctx.beginPath();
+    ctx.arc(x+w/2+dx,y-4,dx?8:11,0,7);ctx.fill();
+    ctx.fillStyle='#8a6a2e';ctx.fillRect(x+w/2+dx-2,y+2,4,10);});
   const ha=((7+42/60)/12)*Math.PI*2,ma=(42/60)*Math.PI*2;
   ctx.strokeStyle='#241708';ctx.lineCap='round';
   ctx.lineWidth=7;ctx.beginPath();ctx.moveTo(x+w/2,y+92);
@@ -243,6 +289,16 @@ function grandfatherClock(t){
   // glass trunk, pendulum (swings only once the gear is back)
   ctx.fillStyle='rgba(16,22,34,.85)';rr(x+22,y+196,w-44,196,8);ctx.fill();
   ctx.strokeStyle='rgba(201,162,77,.7)';ctx.lineWidth=2;rr(x+22,y+196,w-44,196,8);ctx.stroke();
+  // the movement behind the glass: meshing gears, one tooth-gap where
+  // the missing gear belongs — they turn once it is back in place
+  const gspin=S.gear?t*0.00045:0.6;
+  drawGear(x+44,y+232,17,'rgba(201,162,77,.85)',gspin);
+  drawGear(x+w-44,y+232,13,'rgba(160,128,72,.85)',-gspin*1.3+0.4);
+  drawGear(x+w/2,y+262,11,'rgba(216,178,106,.7)',gspin*1.7);
+  if(!S.gear){ctx.strokeStyle='rgba(255,217,138,.75)';ctx.lineWidth=2;
+    ctx.setLineDash([5,5]);ctx.beginPath();
+    ctx.arc(x+w/2,y+232,15,0,7);ctx.stroke();ctx.setLineDash([]);
+    txt('?',x+w/2,y+232,15,'#ffd98a','center','bold');}
   const swing=S.gear?Math.sin(t*0.0022)*0.34:0.12;
   ctx.save();ctx.translate(x+w/2,y+210);ctx.rotate(swing);
   ctx.strokeStyle='#c9a24d';ctx.lineWidth=4;
@@ -358,6 +414,24 @@ function door(){
   ctx.strokeStyle='rgba(255,214,150,.14)';
   for(let i=1;i<5;i++){ctx.beginPath();ctx.moveTo(x+dw*i/5,y+8);
     ctx.lineTo(x+dw*i/5,y+h-8);ctx.stroke();}
+  // wood grain: long wavy darker streaks down each plank
+  ctx.strokeStyle='rgba(30,16,6,.35)';ctx.lineWidth=1.6;
+  for(let i=0;i<9;i++){const gx=x+14+i*(dw-28)/8;ctx.beginPath();
+    ctx.moveTo(gx,y+10);
+    for(let gy=y+10;gy<y+h-10;gy+=46)
+      ctx.quadraticCurveTo(gx+Math.sin(gy*0.05+i*2)*5,gy+23,gx,gy+46);
+    ctx.stroke();}
+  // brass strap hinges on the left edge
+  [0.16,0.5,0.84].forEach(f=>{const hy=y+h*f;
+    ctx.fillStyle='#a87c2e';rr(x+2,hy-9,54,18,5);ctx.fill();
+    ctx.strokeStyle='#6b4a1f';ctx.lineWidth=1.5;rr(x+2,hy-9,54,18,5);ctx.stroke();
+    ctx.fillStyle='#5a3c14';[12,30,48].forEach(dx=>{
+      ctx.beginPath();ctx.arc(x+dx,hy,3,0,7);ctx.fill();});});
+  // a sliver of morning light under the door, even before it opens
+  const under=ctx.createLinearGradient(x,y+h,x,y+h+26);
+  under.addColorStop(0,'rgba(255,224,160,.55)');
+  under.addColorStop(1,'rgba(255,224,160,0)');
+  ctx.fillStyle=under;ctx.fillRect(x+6,y+h,dw-12,26);
   if(S.doorA<0.6){
     // three locks, top to bottom: chain+padlock, deadbolt, main lock,
     // each big, labelled, and ringed until it opens
@@ -432,6 +506,18 @@ function rugAndPlant(){
   ctx.beginPath();ctx.moveTo(400,604);ctx.quadraticCurveTo(438,596,430,572);ctx.stroke();
   ctx.strokeStyle='rgba(220,225,240,.5)';ctx.lineWidth=2;
   ctx.beginPath();ctx.moveTo(298,594);ctx.quadraticCurveTo(304,597,310,594);ctx.stroke();
+  // tabby stripes, pink nose, whiskers, slow breathing flank
+  const br=Math.sin(Date.now()*0.0016)*2;
+  ctx.fillStyle='rgba(70,78,100,.55)';
+  ctx.beginPath();ctx.ellipse(356,594+br*0.4,40,13,0,Math.PI,0);ctx.fill();
+  ctx.strokeStyle='rgba(120,130,158,.6)';ctx.lineWidth=3;
+  [330,352,374].forEach(sx=>{ctx.beginPath();
+    ctx.moveTo(sx,584);ctx.quadraticCurveTo(sx+4,596,sx,608);ctx.stroke();});
+  ctx.fillStyle='#c98a94';ctx.beginPath();ctx.arc(293,598,3,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(230,235,248,.65)';ctx.lineWidth=1.2;
+  [-6,0,6].forEach(dy=>{ctx.beginPath();ctx.moveTo(292,600);
+    ctx.lineTo(266,600+dy);ctx.stroke();});
+  ctx.fillStyle='#e8dcc0';ctx.beginPath();ctx.ellipse(330,614,16,6,0,0,7);ctx.fill();
   txt('z',288,566,15,'rgba(200,210,235,.8)','center','italic');
   txt('z',276,548,20,'rgba(200,210,235,.6)','center','italic');
   // plant by the window
@@ -663,6 +749,10 @@ function frame(t){
   if(S.won&&S.doorA<1)S.doorA=Math.min(1,S.doorA+0.012);
   room(t);windowMoon();painting();bookshelf();grandfatherClock(t);
   desk();safe();door();rugAndPlant();
+  // cinematic vignette: edges fall off, the room glows in the middle
+  const vg=ctx.createRadialGradient(640,350,330,640,350,820);
+  vg.addColorStop(0,'rgba(4,6,14,0)');vg.addColorStop(1,'rgba(4,6,14,.52)');
+  ctx.fillStyle=vg;ctx.fillRect(0,0,W,H);
   if(S.flash>0){ctx.fillStyle='rgba(255,230,170,'+(S.flash*0.22)+')';
     ctx.fillRect(0,0,W,H);S.flash-=0.03;}
   hud(t);
